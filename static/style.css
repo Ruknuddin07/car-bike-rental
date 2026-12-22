@@ -1,0 +1,19 @@
+* { box-sizing: border-box }
+body { margin: 0; font: 1rem/1.5 system-ui, sans-serif; background: #f3f6f8; color: #132937 }
+header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; background: #122739; color: white; padding: 1rem 6% }
+main { width: min(92%, 1050px); margin: 2rem auto; overflow-wrap: anywhere }
+.auth, article, details { padding: 1.5rem; background: white; border-radius: 14px; border: 1px solid #d4e0e8 }
+.auth { max-width: 26rem; margin: 8vh auto }
+h1, h2 { margin: 0 0 .5rem; line-height: 1.2 }
+form { display: grid; gap: 1rem }
+.auth form { margin-bottom: 1rem }
+input, select, button { font: inherit; padding: .65rem; border-radius: 8px; border: 1px solid #9aacb9 }
+input, select { display: block; width: 100%; margin-top: .35rem }
+button { color: white; background: #006c60; cursor: pointer; border: 0; font-weight: 600 }
+button:hover { background: #005147 }
+a, summary { color: #00675c; cursor: pointer; font-weight: 600 }
+details form { margin-top: 1rem }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: 1rem; margin-top: 1rem }
+article img { width: 100%; aspect-ratio: 16/10; object-fit: contain }
+small { display: block; color: #475e6c; margin-bottom: .5rem }
+[role=status] { padding: 1rem; background: #d3f2e6; border-radius: .5rem }

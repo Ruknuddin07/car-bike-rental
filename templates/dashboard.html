@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% macro action(endpoint, vehicle, label) %}
+<form method="post" action="{{ url_for(endpoint, vid=vehicle.id) }}">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <button>{{ label }}</button>
+</form>
+{% endmacro %}
+{% block content %}
+<h1>Vehicles</h1>
+<p>Signed in as {{ current_user.username }}</p>
+<details>
+  <summary>List a vehicle</summary>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('add') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Vehicle name<input name="name" required maxlength="100" placeholder="e.g. Honda City"></label>
+    <label>Type<select name="type"><option>Car</option><option>Bike</option></select></label>
+    <label>Daily price (₹)<input type="number" name="price" required min="1" max="9999999"></label>
+    <label>Optional photo (JPEG, PNG or WebP)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+    <button>Add vehicle</button>
+  </form>
+</details>
+<div class="grid">
+{% for v in vehicles %}
+  <article>
+    {% if v.image %}<img src="{{ url_for('photo', filename=v.image) }}" alt="{{ v.name }}">{% endif %}
+    <small>{{ v.type }} · {{ "Rented" if v.is_rented else "Available" }}{% if v.user_id == current_user.id %} · Your listing{% endif %}</small>
+    <h2>{{ v.name }}</h2>
+    <p>₹{{ v.price }} per day</p>
+    {% if v.rented_by == current_user.id %}
+      {{ action('return_vehicle', v, 'Return vehicle') }}
+    {% elif not v.is_rented %}
+      {% if v.user_id == current_user.id %}
+        {{ action('delete', v, 'Remove listing') }}
+      {% else %}
+        {{ action('rent', v, 'Rent vehicle') }}
+      {% endif %}
+    {% endif %}
+  </article>
+{% else %}
+  <p>No listings yet. Open “List a vehicle” to add the first one.</p>
+{% endfor %}
+</div>
+{% endblock %}

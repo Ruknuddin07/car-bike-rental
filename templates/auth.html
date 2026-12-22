@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth">
+  <h1>{{ "Create account" if signup else "Sign in" }}</h1>
+  <p>Local demo. Use a fictional Gmail address and a test password.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <label>Gmail address<input type="email" name="username" autocomplete="username" maxlength="80" required></label>
+    <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if signup else 'current-password' }}" required></label>
+    {% if signup %}<small>Use 8 to 128 characters with an uppercase letter and a digit.</small>{% endif %}
+    <button>{{ "Create account" if signup else "Sign in" }}</button>
+  </form>
+  <a href="{{ url_for('login' if signup else 'register') }}">{{ "Back to sign in" if signup else "Create account" }}</a>
+</section>
+{% endblock %}
