@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car & bike rental · Khuzaima Ruknuddin</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./data.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body style="--accent:#f7ca77">
+<main>
+<header><a href="https://github.com/Ruknuddin07"><span class="logo">KR</span>Khuzaima Ruknuddin</a><a href="https://github.com/Ruknuddin07/car-bike-rental">View source ↗</a></header>
+<div class="intro"><span class="tag">INTERACTIVE DEMO &nbsp; / &nbsp; RENTAL SIMULATOR</span>
+<h1>Car & bike rental</h1><p>Browse a sample fleet, calculate a rental cost and try returning a vehicle. All changes disappear when you reload.</p></div>
+<div class="grid">
+<section><h2>Plan a trip</h2>
+<div><label for="type">Vehicle type</label><select id="type"><option value="All">All vehicles</option><option value="Car">Cars</option><option value="Bike">Bikes</option></select></div>
+<div><div class="row"><label for="days">Rental days</label><output id="length"></output></div><input type="range" id="days" value="2" min="1" max="14"></div>
+<article><h3>My demo rentals</h3><div id="mine" class="stack" aria-live="polite"></div></article>
+<button id="reset">Reset fleet</button></section>
+<section><div class="row"><small>SAMPLE FLEET</small><b id="count"></b></div>
+<div id="fleet"></div></section>
+</div>
+<footer><p>This is a browser simulation with fictional prices. No accounts, payments or bookings are created. The full Flask app uses SQLite and supports owner listings.</p><a href="https://github.com/Ruknuddin07/car-bike-rental#readme">Run the Python app ↗</a></footer>
+</main>
+</body>
+</html>
