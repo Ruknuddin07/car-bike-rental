@@ -1,52 +1,96 @@
-# Roadbook · Car & Bike Rental
+<h1 align="center"><img src="docs/logo.svg" width="34" alt=""> Roadbook</h1>
 
-[Open Roadbook](https://ruknuddin07.github.io/car-bike-rental/) · [Run with Flask](#run-locally)
+<p align="center">
+  <strong>Car and bike rentals in Karnataka</strong><br>
+  Compare nine vehicles across five cities, reserve dates and track every payment and refund.
+</p>
 
-![Roadbook on the coastal highway](docs/coast.jpg)
+<p align="center">
+  <a href="https://ruknuddin07.github.io/car-bike-rental/"><strong>Open live demo</strong></a> ·
+  <a href="https://ruknuddin07.github.io/car-bike-rental/#dashboard">Dashboard</a> ·
+  <a href="https://ruknuddin07.github.io/car-bike-rental/#payments">Payment history</a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
 
-Choose a city and rental dates, compare cars and bikes, and manage bookings from a personal dashboard. The sample fleet has nine vehicles at five pickup locations in Karnataka. The availability calendar uses Indian Standard Time. Vehicle images are illustrative.
+[![A white SUV on a coastal road at sunset. Open the Roadbook demo.](docs/coast.jpg)](https://ruknuddin07.github.io/car-bike-rental/)
 
-**This is a portfolio project.** All bookings, pickup points and payments are simulated. No card number, UPI ID, PIN or real transfer is required.
+> [!NOTE]
+> Roadbook is a portfolio project. The fleet and pickup points are illustrative. The UPI and card simulators never ask for payment details or move money.
 
-## Try a complete trip
+## Try a three-day rental
 
-1. Choose Bengaluru and a three-day rental starting tomorrow. Filter by bikes and select the Classic 350.
-2. Review the pickup point, dates and ₹2,550 total. Select **Pay later** and confirm the booking.
-3. Under **My bookings**, select **Pay now** and try the UPI or card simulator. The dashboard updates after each change.
-4. Cancel before pickup. Open **Payments** to see both transactions, download the booking receipt or export the ledger as CSV.
-5. For an immediate rental, choose today and pay at checkout. Use **Return vehicle** to finish early. Early returns keep the original price.
+Choose **Bengaluru**, set pickup to tomorrow and return three days after pickup. Select **Bikes** and open the **Royal Enfield Classic 350**. At ₹850 per day, the quote comes to **₹2,550**.
 
-## How it works
+| What to do | What changes |
+| --- | --- |
+| Select **Pay later** and confirm | [My bookings](https://ruknuddin07.github.io/car-bike-rental/#bookings) shows **Payment due**. The bike disappears from searches for overlapping dates in Bengaluru. |
+| Choose **Pay now** and try the UPI simulator | The [dashboard](https://ruknuddin07.github.io/car-bike-rental/#dashboard) shows one upcoming trip and ₹2,550 net paid. |
+| Cancel before pickup | The bike becomes available again. [Payments](https://ruknuddin07.github.io/car-bike-rental/#payments) keeps the original ₹2,550 payment and a separate −₹2,550 refund. Net paid returns to ₹0. |
 
-| Feature | GitHub Pages | Flask |
+Download a text receipt for the booking or export the transaction history as CSV. To try an early return, book a ride starting today, pay at checkout and select **Return vehicle**. The original price stays the same.
+
+## Explore the fleet
+
+- **Pickup locations** include Bengaluru, Bhatkal, Mangaluru, Mysuru and Udupi. Each city has a designated pickup and return point.
+- **Search and compare** by name, category, vehicle type, daily budget, transmission or minimum seats. Sort by price and save favourites with the heart button.
+- **Manage trips** from the dashboard and filter bookings by status. Unpaid reservations expire on the return date.
+
+## Choose a version
+
+| | [GitHub Pages demo](https://ruknuddin07.github.io/car-bike-rental/) | Flask app |
 | --- | --- | --- |
-| Search, filters, date picker, shortlist | In browser | In browser |
-| Bookings and simulated payments | Local storage in this browser | Private per account in SQLite |
-| Availability | Current browser | Shared across signed-in accounts |
-| Photo uploads and owner listings | Not available | Separate community board under Profile |
+| Access | Open in a browser | Browse as a guest, sign in to book |
+| Bookings and payment history | Stored in this browser on this device | Private to each account in SQLite by default |
+| Availability | Based on this browser’s bookings | Shared across accounts on the same server |
+| Saved vehicles | Stored in the browser | Stored in the browser per account |
+| Community listings | Unavailable | Add a vehicle, upload a photo or rent from another account |
 
-Bookings last 1–30 days and can start up to a year ahead. A return date is available for a subsequent pickup. The server reserves each vehicle-day at a location using a unique database key in one transaction. Overlaps roll back the entire reservation. Test charges use server-side rates. Cancelling an unpaid trip releases dates without a refund. A paid cancellation before pickup records a full test refund. The payment ledger is derived from stored charge and cancellation timestamps.
+The two versions use the same [fleet and rates](docs/fleet.json). Bookings do not transfer between them. To clear the public demo, choose **Profile → Reset demo data**. This removes local bookings, test transactions and saved vehicles.
 
-The public demo stores data locally until **Profile → Reset demo data** or browser storage is cleared. It does not sync across devices. Use a local HTTP server such as `python -m http.server 8000 --directory docs` to preview the static site.
+## How Roadbook prevents double bookings
+
+Rentals last **1–30 days** and can start up to 365 days ahead. Dates follow Indian Standard Time. A booking from the 10th to the 12th reserves the 10th and 11th, leaving the 12th free for another pickup.
+
+In [`reservations.py`](reservations.py), Flask stores the booking and all reserved days in one database transaction. A composite primary key allows only one row per **city, vehicle and day**. If two renters request the same dates at once, the conflicting reservation rolls back in full and the server returns HTTP 409.
+
+Flask takes the daily rate from the fleet catalogue and saves it with the booking. A payment can be recorded only once. Cancelling an unpaid reservation releases the dates without creating a refund. [`docs/data.js`](docs/data.js) calculates the payment history from the stored charge and cancellation timestamps.
 
 ## Run locally
 
-Use Python 3.13 and run `python -m venv .venv`. Activate it with `.venv\Scripts\Activate.ps1` on Windows or `source .venv/bin/activate` on macOS or Linux.
+Tested with **Python 3.13**. Node.js 22 is only needed for the JavaScript tests.
+
+```sh
+git clone https://github.com/Ruknuddin07/car-bike-rental.git
+cd car-bike-rental
+python -m venv .venv
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS or Linux. If your system uses `python3`, use it to create the environment.
 
 ```sh
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open [the local app](http://127.0.0.1:5000). Browse as a guest or sign in to book. For testing, use fictional Gmail addresses and unique test passwords. For the separate **Community listings** board, list a vehicle with one account and rent it immediately from another. Photos are optional, with a 5 MiB request limit and 16-megapixel limit for JPEG, PNG and WebP files. The community board uses estimates, keeps its own history and has no checkout.
+Open [Roadbook on localhost](http://127.0.0.1:5000/roadbook/). Register with a fictional Gmail address and a unique test password of 8–128 characters containing an uppercase letter and a digit.
 
-## Storage and upgrades
+To preview just the GitHub Pages version, run `python -m http.server 8000 --directory docs` from the repository root and open [localhost:8000](http://localhost:8000/).
 
-The default database is `instance/rentals.sqlite3`. Photos live under `instance/photos`. The older root-level database is unused. The app generates a fresh session key on startup unless you set a persistent random `RENTAL_SECRET_KEY`.
+<details>
+<summary><strong>Community listings, storage and upgrades</strong></summary>
 
-Back up your instance folder before upgrading. Running `python app.py` adds the trips, fleet bookings and inventory slots tables and missing indexes to the previous Flask schema without resetting listings. Existing active rentals remain returnable. History starts with new rentals because the old schema did not record the planned duration. The community board displays times in UTC.
+The Flask app also includes a separate **Profile → Community listings** board. List a vehicle with one account and rent it immediately with another. This board has its own history, uses UTC and shows estimates without checkout. Optional JPEG, PNG and WebP photos have a 16-megapixel limit. The entire upload request must fit within 5 MiB.
 
-For a separate new MySQL database, install PyMySQL and set `RENTAL_DATABASE_URL`. Older schemas without hashed passwords require a separate migration and password resets. The test suite uses SQLite.
+| Setting | Default or purpose |
+| --- | --- |
+| `instance/rentals.sqlite3` | Local database created on first run |
+| `instance/photos/` | Uploaded community vehicle photos |
+| `RENTAL_SECRET_KEY` | Set a persistent random secret to keep sessions valid across restarts. Otherwise the app generates a fresh key at startup. |
+| `RENTAL_DATABASE_URL` | Override the SQLite connection. For a new MySQL database, install PyMySQL and supply its SQLAlchemy connection URL. |
+
+Back up `instance/` before upgrading. Starting the app creates missing tables and vehicle indexes. The older root-level database is unused. Existing active community rentals can still be returned, but earlier rentals lack the duration needed to reconstruct their history. Older schemas without hashed passwords require a separate migration and password resets.
+
+</details>
 
 ## Tests and performance
 
@@ -56,4 +100,10 @@ node --test test_demo.cjs
 python benchmark.py
 ```
 
-Use Node.js 22 for the JavaScript tests. The tests cover scheduled booking conflicts, payments, refunds, sign-in, form protection, photos, competing renters, access to receipts, legacy rentals, filters and bounded database queries. The benchmark seeds an isolated in-memory SQLite database with 5,000 community listings and reports the median of nine warm dashboard requests. On a local Python 3.13 run, the original dashboard rendered 5,000 cards (1,630,700 bytes). The paginated dashboard returned 12 cards (about 12 KB). Times vary by machine. This measures Flask response generation, excluding the network, images and browser rendering.
+The 12 Python tests and 3 JavaScript tests cover competing bookings, adjacent dates, account privacy, payment and refund rules, early returns, uploads and community listings.
+
+[The benchmark](benchmark.py) loads 5,000 synthetic listings into an isolated in-memory SQLite database. On one local run with Python 3.13, the **community dashboard** returned 12 cards in 11,943 bytes of HTML, with a median response time of **2.41 ms** across nine warm requests. This measures Flask response generation only. Network time, images and browser rendering are excluded.
+
+---
+
+Built by [Khuzaima Ruknuddin](https://github.com/Ruknuddin07) with Python, Flask, SQLAlchemy, SQLite and vanilla JavaScript.
