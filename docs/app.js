@@ -132,7 +132,8 @@ for (const button of document.querySelectorAll('.tabs button')) {
 }
 $('filters').onsubmit = event => event.preventDefault();
 $('filters').oninput = () => { notice(); render(); };
-$('filters').onreset = () => queueMicrotask(() => { notice(); render(); });
+// The native reset event fires before the browser restores field values.
+$('filters').onreset = () => requestAnimationFrame(() => { notice(); render(); });
 $('reset').onclick = () => {
   trips = [];
   $('filters').reset();
