@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170">
+  <defs>
+    <g id="wheel">
+      <circle r="25" fill="#172932"/><circle r="16" fill="#bacbce"/><circle r="12" fill="#354d5c"/>
+      <path stroke="#e9eeee" stroke-width="4" d="M0-14V14M-12-7 12 7M-12 7 12-7"/><circle r="5" fill="#182833"/>
+    </g>
+    <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#76b4ea"/><stop offset=".48" stop-color="#337cce"/><stop offset="1" stop-color="#194680"/></linearGradient>
+  </defs>
+  <ellipse cx="181" cy="140" rx="149" ry="7" fill="#15304a" opacity=".17"/>
+  <path fill="#172932" d="M30 96h296v24l-46 6H69l-39-6Z"/>
+  <path fill="url(#paint)" stroke="#1c486a" stroke-width="2" d="M30 117 27 99l7-10 3-19 49-10 41-20q33-7 75 2l56 31q56 5 67 19l6 23-9 5h-23a30 30 0 0 0-60 0H118a30 30 0 0 0-60 0Z"/>
+  <path fill="#163446" stroke="#b5ddfa" stroke-width="2" d="m83 71 48-26q26-4 64 1l52 28Z"/>
+  <path fill="#739bb0" d="m97 68 36-20 19-1-26 22zm66 2 25-23 8 2-22 21Z"/>
+  <path fill="#1b3445" d="m147 43 8 1 4 28h-12Z"/>
+  <path fill="none" stroke="#183e68" d="m154 73 2 40m71-39 3 38H128L98 73"/>
+  <path stroke="#193749" stroke-width="4" stroke-linecap="round" d="M167 81h10m-57-1h10m-6 38h108"/>
+  <path fill="#fff6d7" d="m291 85 24 2 10 10-23-3Z"/>
+  <path fill="#ff6748" d="m36 77 30 1-6 8H35Z"/>
+  <path fill="#172932" d="M310 104h18l2 10h-26ZM226 73q8-14 12-4l-1 6Z"/>
+  <use href="#wheel" x="88" y="118"/><use href="#wheel" x="269" y="118"/>
+</svg>

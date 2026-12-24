@@ -3,7 +3,7 @@
 import os
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import (Flask, abort, flash, redirect, render_template, request,
@@ -47,6 +47,59 @@ class Vehicle(db.Model):
     rented_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     price = db.Column(db.Integer)
     rent_time = db.Column(db.DateTime, nullable=True)
+
+    __table_args__ = (
+        db.Index("ix_owner_id", "user_id", "id"),
+        db.Index("ix_renter_id", "rented_by", "id"),
+        db.Index("ix_available_id", "is_rented", "id"),
+        db.Index("ix_type_id", "type", "id"),
+        db.Index("ix_price_id", "price", "id"),
+    )
+
+
+class Trip(db.Model):
+    """Only open trips reference a listing. Receipts survive its removal."""
+    __tablename__ = "trips"
+    id = db.Column(db.Integer, primary_key=True)
+    renter_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    active_vehicle = db.Column(db.Integer, db.ForeignKey("vehicles.id"), unique=True)
+    name = db.Column(db.String(100), nullable=False)
+    rate = db.Column(db.Integer, nullable=False)
+    days = db.Column(db.Integer, nullable=False)
+    started = db.Column(db.DateTime, nullable=False)
+    returned = db.Column(db.DateTime)
+    __table_args__ = (db.Index("ix_trips_renter_id", "renter_id", "id"),)
+
+    @property
+    def due(self):
+        return self.started + timedelta(days=self.days)
+
+
+def init_db():
+    db.create_all()
+    # create_all skips indexes on pre-existing tables.
+    for index in Vehicle.__table__.indexes:
+        index.create(bind=db.engine, checkfirst=True)
+
+
+@app.get("/assets/<filename>")
+def asset(filename):
+    if filename not in {"style.css", "road.svg", "car.svg", "bike.svg"}:
+        abort(404)
+    return send_from_directory(Path(app.root_path) / "docs", filename)
+
+
+@app.template_filter("money")
+def money(value):
+    digits = str(value)
+    if len(digits) <= 3:
+        return "₹" + digits
+    groups = [digits[-3:]]
+    rest = digits[:-3]
+    while rest:
+        groups.append(rest[-2:])
+        rest = rest[:-2]
+    return "₹" + ",".join(reversed(groups))
 
 
 @login_manager.user_loader
@@ -116,14 +169,69 @@ def logout():
 @app.get("/dashboard")
 @login_required
 def dashboard():
-    vehicles = Vehicle.query.order_by(Vehicle.id.desc()).all()
-    return render_template("dashboard.html", vehicles=vehicles)
+    args = request.args
+    view = args.get("view", "all")
+    if view not in {"all", "available", "mine", "active"}:
+        view = "all"
+    search = args.get("q", "").strip()[:100]
+    kind = args.get("kind", "")
+    sort = args.get("sort", "")
+    budget = args.get("budget", "")
+    days = args.get("days", 1, type=int)
+    if not 1 <= days <= 30:
+        days = 1
+    query = Vehicle.query
+    if view == "available":
+        query = query.filter(Vehicle.is_rented.is_(False), Vehicle.user_id != current_user.id)
+    elif view == "mine":
+        query = query.filter_by(user_id=current_user.id)
+    elif view == "active":
+        query = query.filter_by(rented_by=current_user.id, is_rented=True)
+    if search:
+        query = query.filter(Vehicle.name.icontains(search, autoescape=True))
+    if kind in ("Car", "Bike"):
+        query = query.filter_by(type=kind)
+    if re.fullmatch(r"[1-9][0-9]{0,6}", budget):
+        query = query.filter(Vehicle.price <= int(budget))
+    elif budget:
+        flash("Enter a daily budget between ₹1 and ₹99,99,999.")
+        budget = ""
+    orders = {"low": (Vehicle.price, Vehicle.id),
+              "high": (Vehicle.price.desc(), Vehicle.id.desc())}
+    query = query.order_by(*orders.get(sort, (Vehicle.id.desc(),)))
+    vehicles, page, more = window(query)
+    ids = [v.id for v in vehicles if v.rented_by == current_user.id]
+    trips = {t.active_vehicle: t for t in Trip.query.filter(
+        Trip.active_vehicle.in_(ids), Trip.renter_id == current_user.id
+    )} if ids else {}
+    filters = dict(view=view, q=search, kind=kind, budget=budget, sort=sort, days=days)
+    return render_template("dashboard.html", vehicles=vehicles, trips=trips,
+                           page=page, more=more, filters=filters, **filters)
+
+
+def window(query):
+    """One extra row determines Next without counting the entire result set."""
+    size = 12
+    page = max(1, min(request.args.get("page", 1, type=int), 1_000_000))
+    rows = query.offset((page - 1) * size).limit(size + 1).all()
+    return rows[:size], page, len(rows) > size
+
+
+@app.get("/history")
+@login_required
+def history():
+    query = Trip.query.filter_by(renter_id=current_user.id).order_by(Trip.id.desc())
+    trips, page, more = window(query)
+    return render_template("history.html", trips=trips, page=page, more=more, filters={})
 
 
 @app.get("/photos/<filename>")
 @login_required
 def photo(filename):
-    return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+    response = send_from_directory(app.config["UPLOAD_FOLDER"], filename, max_age=3600)
+    response.cache_control.public = False
+    response.cache_control.private = True
+    return response
 
 
 def save_photo(upload):
@@ -177,13 +285,25 @@ def delete(vid):
 @app.post("/rent/<int:vid>")
 @login_required
 def rent(vid):
+    raw_days = request.form.get("days", "1")
+    if not re.fullmatch(r"(?:[1-9]|[12][0-9]|30)", raw_days):
+        flash("Choose between 1 and 30 days.")
+        return redirect(url_for("dashboard"))
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
     updated = Vehicle.query.filter(Vehicle.id == vid, Vehicle.user_id != current_user.id,
                                    Vehicle.is_rented.is_(False)).update(dict(
-        is_rented=True, rented_by=current_user.id, rent_time=datetime.now(timezone.utc)
+        is_rented=True, rented_by=current_user.id, rent_time=now
     ))
+    if updated:
+        vehicle = db.session.get(Vehicle, vid)
+        trip = Trip(renter_id=current_user.id, active_vehicle=vid, name=vehicle.name,
+                    rate=vehicle.price, days=int(raw_days), started=now)
+        db.session.add(trip)
+        flash(f"Rental started. Estimated total {money(trip.rate * trip.days)}.")
+    else:
+        flash("This vehicle is unavailable to rent.")
     db.session.commit()
-    flash("Rental started." if updated else "This vehicle is unavailable to rent.")
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("dashboard", view="active" if updated else "all"))
 
 
 @app.post("/return/<int:vid>")
@@ -191,6 +311,9 @@ def rent(vid):
 def return_vehicle(vid):
     updated = Vehicle.query.filter_by(id=vid, rented_by=current_user.id, is_rented=True).update(
         dict(is_rented=False, rented_by=None, rent_time=None))
+    if updated:
+        Trip.query.filter_by(active_vehicle=vid, renter_id=current_user.id).update(
+            dict(active_vehicle=None, returned=datetime.now(timezone.utc).replace(tzinfo=None)))
     db.session.commit()
     flash("Vehicle returned." if updated else "You have no active rental for this vehicle.")
     return redirect(url_for("dashboard"))
@@ -198,5 +321,5 @@ def return_vehicle(vid):
 
 if __name__ == "__main__":
     with app.app_context():
-        db.create_all()
+        init_db()
     app.run()

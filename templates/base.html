@@ -3,21 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Car & Bike Rental</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>Roadbook · Car &amp; bike rental</title>
+  <link rel="stylesheet" href="{{ url_for('asset',filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+  <script defer src="{{ url_for('static',filename='dashboard.js') }}"></script>
 </head>
 <body>
-  <header><strong>Car &amp; Bike Rental</strong>
-    {% if current_user.is_authenticated %}
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf" value="{{ session.csrf }}">
-        <button>Sign out</button>
-      </form>
-    {% endif %}
-  </header>
-  <main>
-    {% for message in get_flashed_messages() %}<p role="status">{{ message }}</p>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}"><i></i>Roadbook</a>
+  {% if current_user.is_authenticated %}
+  <nav aria-label="Account">
+    <a href="{{ url_for('dashboard') }}">Explore</a>
+    <a href="{{ url_for('dashboard',view='active') }}">My rentals</a>
+    <a href="{{ url_for('history') }}">History</a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <button class="outline">Sign out</button>
+    </form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p role="status" class="notice">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+  {% if page and (page > 1 or more) %}
+  <nav class="pager" aria-label="Results">
+    {% if page > 1 %}<a href="{{ url_for(request.endpoint, page=page-1, **filters) }}">← Previous</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if more %}<a href="{{ url_for(request.endpoint, page=page+1, **filters) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+</main>
 </body>
 </html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div class="eyebrow">My rentals</div><h1>Trip history</h1><p>All times in UTC. Prices are estimates.</p></section>
+{% for t in trips %}
+<article class="receipt">
+  <div><small>{{ 'Returned' if t.returned else 'Active' }} · Trip #{{ t.id }}</small><h2>{{ t.name }}</h2></div>
+  <div>Started {{ t.started.strftime('%d %b %Y, %H:%M') }}<br>
+    {{ 'Returned' if t.returned else 'Due' }} {{ (t.returned or t.due).strftime('%d %b %Y, %H:%M') }}</div>
+  <div>{{ t.days }} day{{ 's' if t.days!=1 }} × {{ t.rate|money }}<br><strong>{{ (t.rate*t.days)|money }} total</strong></div>
+</article>
+{% else %}
+<div class="empty"><h2>No trips on this page</h2><a href="{{ url_for('dashboard') }}">Explore vehicles</a></div>
+{% endfor %}
+{% endblock %}

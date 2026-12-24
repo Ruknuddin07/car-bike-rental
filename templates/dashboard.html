@@ -1,43 +1,73 @@
 {% extends "base.html" %}
-{% macro action(endpoint, vehicle, label) %}
-<form method="post" action="{{ url_for(endpoint, vid=vehicle.id) }}">
-  <input type="hidden" name="csrf" value="{{ session.csrf }}">
-  <button>{{ label }}</button>
-</form>
-{% endmacro %}
 {% block content %}
-<h1>Vehicles</h1>
-<p>Signed in as {{ current_user.username }}</p>
-<details>
+<section class="hero">
+  <div class="eyebrow">Car &amp; bike rental</div>
+  <h1>Find your ride.</h1>
+  <p>Choose your wheels and plan your trip.</p>
+</section>
+<details class="list">
   <summary>List a vehicle</summary>
-  <form method="post" enctype="multipart/form-data" action="{{ url_for('add') }}">
+  <form class="filters" method="post" enctype="multipart/form-data" action="{{ url_for('add') }}">
     <input type="hidden" name="csrf" value="{{ session.csrf }}">
     <label>Vehicle name<input name="name" required maxlength="100" placeholder="e.g. Honda City"></label>
     <label>Type<select name="type"><option>Car</option><option>Bike</option></select></label>
-    <label>Daily price (₹)<input type="number" name="price" required min="1" max="9999999"></label>
-    <label>Optional photo (JPEG, PNG or WebP)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Daily rate (₹)<input type="number" name="price" required min="1" max="9999999"></label>
+    <label>Optional photo<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
     <button>Add vehicle</button>
   </form>
 </details>
+<nav class="tabs" aria-label="Fleet">
+{% for key,label in [('all','All vehicles'),('available','Available to rent'),('active','My rentals'),('mine','My listings')] %}
+  <a href="{{ url_for('dashboard',view=key,days=days) }}" {% if view==key %}aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+<form class="filters" method="get">
+  <input type="hidden" name="view" value="{{ view }}">
+  <label>Search<input name="q" type="search" value="{{ q }}" placeholder="Vehicle name" maxlength="100"></label>
+  <label>Vehicle type<select name="kind"><option value="">All types</option>
+    {% for k in ['Car','Bike'] %}<option {% if kind==k %}selected{% endif %}>{{ k }}</option>{% endfor %}
+  </select></label>
+  <label>Max ₹ / day<input name="budget" value="{{ budget }}" placeholder="Any price" type="number" min="1" max="9999999"></label>
+  <label>Sort by<select name="sort"><option value="">Newest</option>
+    <option value="low" {% if sort=='low' %}selected{% endif %}>Price ↑</option>
+    <option value="high" {% if sort=='high' %}selected{% endif %}>Price ↓</option>
+  </select></label>
+  <label>Rental days<input id="days" name="days" type="number" min="1" max="30" required value="{{ days }}"></label>
+  <button>Apply</button>
+  <a href="{{ url_for('dashboard',view=view) }}">Clear</a>
+</form>
 <div class="grid">
 {% for v in vehicles %}
-  <article>
-    {% if v.image %}<img src="{{ url_for('photo', filename=v.image) }}" alt="{{ v.name }}">{% endif %}
-    <small>{{ v.type }} · {{ "Rented" if v.is_rented else "Available" }}{% if v.user_id == current_user.id %} · Your listing{% endif %}</small>
-    <h2>{{ v.name }}</h2>
-    <p>₹{{ v.price }} per day</p>
-    {% if v.rented_by == current_user.id %}
-      {{ action('return_vehicle', v, 'Return vehicle') }}
-    {% elif not v.is_rented %}
-      {% if v.user_id == current_user.id %}
-        {{ action('delete', v, 'Remove listing') }}
-      {% else %}
-        {{ action('rent', v, 'Rent vehicle') }}
+  {% set own = v.user_id == current_user.id %}
+  {% set mine = v.rented_by == current_user.id %}
+  {% set trip = trips.get(v.id) %}
+  <article class="card">
+    <div class="art {{ v.type|lower }}">
+      <img loading="lazy" class="{{ 'photo' if v.image else '' }}" src="{{ url_for('photo',filename=v.image) if v.image else url_for('asset',filename=v.type|lower ~ '.svg') }}" alt="">
+      <span class="tag">{{ v.type }}</span>
+    </div>
+    <div class="info">
+      <small class="{{ 'busy' if v.is_rented else 'free' }}">{{ 'Your rental' if mine else 'Rented' if v.is_rented else 'Available' }}{{ ' · Your listing' if own }}</small>
+      <h2>{{ v.name }}</h2>
+      <p>{{ v.price|money }} / day</p>
+      {% if trip %}<p>Due {{ trip.due.strftime('%d %b %Y, %H:%M') }} UTC</p>{% endif %}
+      {% if mine or not v.is_rented %}
+      {% set action = 'return_vehicle' if mine else 'delete' if own else 'rent' %}
+      <form class="actions" method="post" action="{{ url_for(action,vid=v.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        {% if action=='rent' %}
+          <input type="hidden" name="days" value="{{ days }}">
+          <strong data-rate="{{ v.price }}">{{ (v.price*days)|money }} total</strong>
+        {% elif trip %}<strong>{{ (trip.rate*trip.days)|money }} estimate</strong>
+        {% elif own %}<small>Owner</small>{% endif %}
+        <button class="{{ 'outline' if action!='rent' }}" aria-label="{{ action|replace('_',' ') }} {{ v.name }}">{{ 'Return' if mine else 'Remove listing' if own else 'Rent now' }}</button>
+      </form>
       {% endif %}
-    {% endif %}
+    </div>
   </article>
 {% else %}
-  <p>No listings yet. Open “List a vehicle” to add the first one.</p>
+  <div class="empty"><h2>No vehicles here</h2><p>Try clearing the filters or list a vehicle.</p><a href="{{ url_for('dashboard') }}">Browse the fleet</a></div>
 {% endfor %}
 </div>
+<footer>Rentals start immediately. Totals are estimates. No payment is collected. Signed in as {{ current_user.username }}.</footer>
 {% endblock %}
