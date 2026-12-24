@@ -13,7 +13,8 @@
   <a class="brand" href="{{ url_for('dashboard') }}"><i></i>Roadbook</a>
   {% if current_user.is_authenticated %}
   <nav aria-label="Account">
-    <a href="{{ url_for('dashboard') }}">Explore</a>
+    <a href="{{ url_for('roadbook') }}">Book a ride</a>
+    <a href="{{ url_for('dashboard') }}">Community</a>
     <a href="{{ url_for('dashboard',view='active') }}">My rentals</a>
     <a href="{{ url_for('history') }}">History</a>
     <form method="post" action="{{ url_for('logout') }}">

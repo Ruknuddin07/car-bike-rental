@@ -119,7 +119,7 @@ def protect_forms():
 
 @app.get("/")
 def home():
-    return redirect(url_for("dashboard"))
+    return redirect(url_for("roadbook"))
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -141,7 +141,7 @@ def register():
                 flash("This address already has an account.")
             else:
                 flash("Account created. Sign in to continue.")
-                return redirect(url_for("login"))
+                return redirect(url_for("login", fleet=request.args.get("fleet")))
     return render_template("auth.html", signup=True)
 
 
@@ -153,6 +153,8 @@ def login():
         if user and check_password_hash(user.password, request.form.get("password", "")):
             session.clear()
             login_user(user)
+            if request.args.get("fleet") == "1":
+                return redirect(url_for("roadbook"))
             return redirect(url_for("dashboard"))
         flash("Incorrect email or password.")
     return render_template("auth.html", signup=False)
@@ -317,6 +319,11 @@ def return_vehicle(vid):
     db.session.commit()
     flash("Vehicle returned." if updated else "You have no active rental for this vehicle.")
     return redirect(url_for("dashboard"))
+
+
+# Keep the scheduled fleet separate from owners' instant listings.
+from reservations import register_fleet
+register_fleet(app, db)
 
 
 if __name__ == "__main__":

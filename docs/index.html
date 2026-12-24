@@ -1,41 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="local">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roadbook · Car &amp; bike rental · Khuzaima Ruknuddin</title>
-<link rel="stylesheet" href="./style.css?v=2.1">
-<script defer src="./data.js?v=2.1"></script>
-<script defer src="./app.js?v=2.1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Roadbook · Car & bike rentals</title>
+  <meta name="description" content="Explore cars and bikes in Karnataka, compare rates, and plan a self-drive rental in a demo with simulated payments.">
+  <link rel="icon" href="./logo.svg">
+  <link rel="preload" as="image" href="./coast.jpg">
+  <link rel="stylesheet" href="./roadbook.css?v=3">
+  <script defer src="./data.js?v=3"></script>
+  <script defer src="./app.js?v=3"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="https://github.com/Ruknuddin07"><i></i>Roadbook</a>
-  <nav aria-label="Demo"><a href="https://github.com/Ruknuddin07/car-bike-rental">View code ↗</a><button class="outline" id="reset">Reset demo</button></nav>
-</header>
-<main>
-  <section class="hero">
-    <div class="eyebrow">Car &amp; bike rental · Demo</div>
-    <h1>Find your ride.</h1>
-    <p>Compare daily rates and plan your trip.</p>
-  </section>
-  <nav class="tabs" aria-label="Fleet">
-    <button id="all" aria-current="page">Explore</button>
-    <button id="active">My rentals <span id="badge"></span></button>
-    <button id="history">History</button>
-  </nav>
-  <form class="filters" id="filters">
-    <label>Search<input id="search" type="search" placeholder="Vehicle name" maxlength="100"></label>
-    <label>Vehicle type<select id="kind"><option value="">All types</option><option>Car</option><option>Bike</option></select></label>
-    <label>Max ₹ / day<input id="budget" type="number" placeholder="Any price" min="1" max="9999999"></label>
-    <label>Sort by<select id="sort"><option value="">Featured</option><option value="low">Price ↑</option><option value="high">Price ↓</option></select></label>
-    <label>Rental days<input id="days" type="number" value="2" min="1" max="30" required></label>
-    <button class="outline" type="reset">Clear</button>
-  </form>
-  <div class="row"><h2 id="title">Explore vehicles</h2><span id="count" aria-live="polite"></span></div>
-  <div id="message" role="status" class="notice" hidden></div>
-  <div id="fleet" class="grid"></div>
-  <footer><p>Demo by Khuzaima Ruknuddin. Sample prices only. No real bookings or payments. Trips stay in this browser tab until reset or closed.</p><a href="https://github.com/Ruknuddin07/car-bike-rental#readme">Run the Flask app ↗</a></footer>
-</main>
+  <a class="skip" href="#content">Skip to content</a>
+  <header><div class="wrap bar">
+    <a class="logo" href="#explore"><img src="./logo.svg" width="36" height="36" alt="">Roadbook</a>
+    <nav id="nav" aria-label="Main"></nav>
+    <div id="personal"></div>
+  </div></header>
+  <main id="content" tabindex="-1"><p class="wrap message">Loading the fleet…</p></main>
+  <noscript>This rental site requires JavaScript for vehicle availability and booking.</noscript>
+  <footer class="wrap">
+    <div><strong>Roadbook</strong> · Built by <a href="https://github.com/Ruknuddin07">Khuzaima Ruknuddin</a>
+    <p id="disclosure">Practice bookings and test payments only.</p></div>
+    <div class="line"><a href="#help">Rental guide</a><a href="https://github.com/Ruknuddin07/car-bike-rental">Source code ↗</a></div>
+  </footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" hidden></div>
 </body>
 </html>

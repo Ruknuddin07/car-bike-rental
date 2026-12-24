@@ -1,0 +1,110 @@
+{
+  "locations": {
+    "Bengaluru": "Indiranagar Metro, Gate A",
+    "Bhatkal": "Bhatkal Railway Station",
+    "Mangaluru": "Mangaluru Central Station",
+    "Mysuru": "Mysuru Junction",
+    "Udupi": "Udupi Railway Station"
+  },
+  "vehicles": [
+    {
+      "id": 1,
+      "name": "Maruti Swift",
+      "type": "Car",
+      "category": "Hatchback",
+      "price": 1500,
+      "gear": "Manual",
+      "fuel": "Petrol",
+      "seats": 5,
+      "description": "Two small bags fit in the boot. A compact choice for city streets and short drives."
+    },
+    {
+      "id": 2,
+      "name": "Royal Enfield Classic 350",
+      "type": "Bike",
+      "category": "Cruiser",
+      "price": 850,
+      "gear": "Manual",
+      "fuel": "Petrol",
+      "seats": 2,
+      "description": "A relaxed, upright riding position for scenic routes. Two helmets included."
+    },
+    {
+      "id": 3,
+      "name": "Hyundai Creta",
+      "type": "Car",
+      "category": "SUV",
+      "price": 2450,
+      "gear": "Automatic",
+      "fuel": "Petrol",
+      "seats": 5,
+      "description": "Room for family luggage, generous rear legroom and an automatic gearbox."
+    },
+    {
+      "id": 4,
+      "name": "City 125",
+      "type": "Bike",
+      "category": "Scooter",
+      "price": 480,
+      "gear": "Automatic",
+      "fuel": "Petrol",
+      "seats": 2,
+      "description": "Easy to park, with under-seat storage and a spare helmet for your passenger."
+    },
+    {
+      "id": 5,
+      "name": "Honda City",
+      "type": "Car",
+      "category": "Sedan",
+      "price": 1900,
+      "gear": "Automatic",
+      "fuel": "Petrol",
+      "seats": 5,
+      "description": "A quiet cabin and a roomy boot for longer drives or airport pickups."
+    },
+    {
+      "id": 6,
+      "name": "KTM Duke 250",
+      "type": "Bike",
+      "category": "Street",
+      "price": 970,
+      "gear": "Manual",
+      "fuel": "Petrol",
+      "seats": 2,
+      "description": "A lightweight street bike with an upright seat and agile handling. Two helmets included."
+    },
+    {
+      "id": 7,
+      "name": "Land Rover Defender",
+      "type": "Car",
+      "category": "SUV",
+      "price": 8500,
+      "gear": "Automatic",
+      "fuel": "Diesel",
+      "seats": 5,
+      "description": "High ground clearance and a roomy cabin for longer road trips. Paved roads only."
+    },
+    {
+      "id": 8,
+      "name": "Himalayan 450",
+      "type": "Bike",
+      "category": "Adventure",
+      "price": 1250,
+      "gear": "Manual",
+      "fuel": "Petrol",
+      "seats": 2,
+      "description": "A touring bike with a tall windscreen for long days on the road. Two helmets included."
+    },
+    {
+      "id": 9,
+      "name": "Toyota Innova",
+      "type": "Car",
+      "category": "MPV",
+      "price": 3100,
+      "gear": "Manual",
+      "fuel": "Diesel",
+      "seats": 7,
+      "description": "Three rows of seats for group travel, with a folding rear row for more luggage."
+    }
+  ]
+}

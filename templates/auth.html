@@ -10,6 +10,7 @@
     {% if signup %}<small>Use 8 to 128 characters with an uppercase letter and a digit.</small>{% endif %}
     <button>{{ "Create account" if signup else "Sign in" }}</button>
   </form>
-  <a href="{{ url_for('login' if signup else 'register') }}">{{ "Back to sign in" if signup else "Create account" }}</a>
+  <a href="{{ url_for('login' if signup else 'register', fleet=request.args.get('fleet')) }}">{{ "Back to sign in" if signup else "Create account" }}</a>
+  <p><a href="{{ url_for('roadbook') }}">Explore the fleet</a></p>
 </section>
 {% endblock %}
